@@ -3,47 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OnyxCraf — Космический сервер</title>
+<title>OnyxCraf — Premium Server</title>
 <style>
-
-body {
+body{
   margin:0;
-  font-family: Arial, sans-serif;
-  background: black;
-  color: white;
-  overflow-x: hidden;
+  font-family:Arial;
+  background:black;
+  color:white;
+  overflow-x:hidden;
+  scroll-behavior:smooth;
 }
-
-canvas {
-  position: fixed;
+canvas{
+  position:fixed;
   top:0;
   left:0;
   z-index:-1;
 }
-
-nav {
-  position: fixed;
+nav{
+  position:fixed;
   width:100%;
   display:flex;
   justify-content:center;
   gap:40px;
   padding:20px;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(6px);
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(6px);
 }
-
-nav a {
+nav a{
   color:white;
   text-decoration:none;
   font-weight:bold;
   transition:0.3s;
 }
-
-nav a:hover {
-  color:#7d5fff;
+nav a:hover{
+  color:#8b5cf6;
 }
-
-header {
+header{
   height:100vh;
   display:flex;
   flex-direction:column;
@@ -51,35 +46,36 @@ header {
   align-items:center;
   text-align:center;
 }
-
-h1 {
+h1{
   font-size:70px;
-  margin:0;
-  text-shadow:0 0 20px #7d5fff;
+  text-shadow:0 0 25px #8b5cf6;
 }
-
-button {
+button{
   padding:12px 25px;
-  margin-top:20px;
+  margin-top:15px;
   border:none;
   border-radius:10px;
-  background:#7d5fff;
+  background:#8b5cf6;
   color:white;
   cursor:pointer;
   transition:0.3s;
 }
-
-button:hover {
+button:hover{
   transform:scale(1.1);
-  box-shadow:0 0 20px #7d5fff;
+  box-shadow:0 0 20px #8b5cf6;
 }
-
-.section {
+.section{
   padding:100px 20px;
   text-align:center;
+  opacity:0;
+  transform:translateY(40px);
+  transition:0.8s;
 }
-
-.card {
+.section.show{
+  opacity:1;
+  transform:translateY(0);
+}
+.card{
   display:inline-block;
   background:#111;
   padding:25px;
@@ -88,12 +84,10 @@ button:hover {
   width:220px;
   transition:0.4s;
 }
-
-.card:hover {
+.card:hover{
   transform:translateY(-10px);
-  box-shadow:0 0 20px #7d5fff;
+  box-shadow:0 0 20px #8b5cf6;
 }
-
 </style>
 </head>
 <body>
@@ -111,6 +105,7 @@ button:hover {
 <h1>ONYXCRAF</h1>
 <p>IP: OnycCraft.ru</p>
 <p>Версия: 1.21.52</p>
+<p id="online">Онлайн: проверка...</p>
 <button onclick="copyIP()">Играть</button>
 </header>
 
@@ -128,21 +123,28 @@ button:hover {
 <div class="card">
 <h3>VIP</h3>
 <p>99₽</p>
-<button>Купить</button>
+<button onclick="buy('VIP',99)">Купить</button>
 </div>
 
 <div class="card">
 <h3>PREMIUM</h3>
 <p>199₽</p>
-<button>Купить</button>
+<button onclick="buy('PREMIUM',199)">Купить</button>
 </div>
 
 <div class="card">
 <h3>LEGEND</h3>
 <p>399₽</p>
-<button>Купить</button>
+<button onclick="buy('LEGEND',399)">Купить</button>
 </div>
 
+</div>
+
+<div class="section">
+<h2>🏆 Топ донатеров</h2>
+<p>1. Player_One</p>
+<p>2. DarkKnight</p>
+<p>3. StevePro</p>
 </div>
 
 <div class="section" id="rules">
@@ -153,46 +155,64 @@ button:hover {
 <p>4. Слушаться администрацию</p>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-md5/2.19.0/js/md5.min.js"></script>
 <script>
+// ⭐ Космос
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
 
-// Космический фон
-const canvas = document.getElementById("stars");
-const ctx = canvas.getContext("2d");
-
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-let stars = [];
-
-for(let i=0;i<200;i++){
-  stars.push({
-    x:Math.random()*canvas.width,
-    y:Math.random()*canvas.height,
-    radius:Math.random()*2
-  });
+let stars=[];
+for(let i=0;i<250;i++){
+  stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2});
 }
 
-function drawStars(){
+function draw(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle="white";
-  stars.forEach(star=>{
+  stars.forEach(s=>{
     ctx.beginPath();
-    ctx.arc(star.x,star.y,star.radius,0,Math.PI*2);
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
     ctx.fill();
-    star.y+=0.3;
-    if(star.y>canvas.height) star.y=0;
+    s.y+=0.4;
+    if(s.y>canvas.height) s.y=0;
   });
-  requestAnimationFrame(drawStars);
+  requestAnimationFrame(draw);
 }
+draw();
 
-drawStars();
+// ⭐ Анимация блоков
+const sections=document.querySelectorAll(".section");
+window.addEventListener("scroll",()=>{
+  sections.forEach(sec=>{
+    if(sec.getBoundingClientRect().top < window.innerHeight-100){
+      sec.classList.add("show");
+    }
+  });
+});
 
+// ⭐ Копирование IP
 function copyIP(){
   navigator.clipboard.writeText("OnycCraft.ru");
   alert("IP скопирован!");
 }
 
-</script>
+// ⭐ Временно кнопки доната
+function buy(rank,price){
+  alert("Покупка "+rank+" временно недоступна. Скоро подключим оплату!");
+}
 
+// ⭐ Онлайн игроков
+fetch("https://api.mcsrvstat.us/2/OnycCraft.ru")
+.then(res=>res.json())
+.then(data=>{
+  if(data.online){
+    document.getElementById("online").innerText="Онлайн: "+data.players.online+" игроков";
+  }else{
+    document.getElementById("online").innerText="Сервер оффлайн";
+  }
+});
+</script>
 </body>
 </html>
